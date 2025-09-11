@@ -1,8 +1,9 @@
+//This is a mini chatbot and it cannot answer all questions
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mini AI Chatbot</title>
 <style>
   body {
@@ -11,7 +12,6 @@
     margin: 0;
     padding: 20px;
   }
-
   #chatbox {
     max-width: 600px;
     margin: auto;
@@ -19,7 +19,6 @@
     border-radius: 10px;
     padding: 20px;
   }
-
   #messages {
     height: 300px;
     overflow-y: auto;
@@ -27,26 +26,25 @@
     padding: 10px;
     background: #fafafa;
   }
-
   .message {
     margin: 10px 0;
     padding: 8px;
     border-radius: 8px;
     max-width: 75%;
+    word-wrap: break-word;
   }
-
   .user {
     background: #e0f0ff;
     color: #0077cc;
     text-align: right;
+    margin-left: auto;
   }
-
   .bot {
     background: #e9ffe5;
     color: #2b7a0b;
     text-align: left;
+    margin-right: auto;
   }
-
   #userInput {
     width: 75%;
     padding: 10px;
@@ -54,7 +52,6 @@
     border-radius: 8px;
     margin-top: 10px;
   }
-
   button {
     padding: 10px 15px;
     margin-top: 10px;
@@ -70,7 +67,7 @@
 
 <div id="chatbox">
   <div id="messages"></div>
-  <input id="userInput" type="text" placeholder="Say something..." autocomplete="off">
+  <input id="userInput" type="text" placeholder="Say something..." autocomplete="off" />
   <button onclick="sendMessage()">Send</button>
 </div>
 
@@ -79,18 +76,26 @@
   const userInput = document.getElementById('userInput');
 
   const botReplies = {
-    hello: "Hello! How are you doing today?",
-    hi: "Hi there! Hope you're having a great day!",
+    hello: [
+      "Hello! How are you doing today?",
+      "Hi there! Nice to see you!",
+      "Hey! What's up?"
+    ],
+    hi: [
+      "Hi there! Hope you're having a great day!",
+      "Hello! How can I help you today?"
+    ],
     "how are you": "I'm just a mini AI, and I'm feeling awesome!",
     "your name": "I'm Mini AI Chatbot, nice to meet you!",
     help: "Sure! Try asking me about the time, weather, jokes, or even math!",
     bye: "Goodbye! Stay happy and safe!",
     "what is life": "Life is about enjoying moments, learning, and caring for others.",
     "are you smart": "I’m learning new things every day, just like you!",
-    "tell me a joke": "Why don’t skeletons fight each other? Because they don’t have the guts!",
+    "tell me a joke": [
+      "Why don’t skeletons fight each other? Because they don’t have the guts!",
+      "Why did the scarecrow win an award? Because he was outstanding in his field!"
+    ],
     "what's the meaning of life": "Spending time with people you love and enjoying each day.",
-    "what is 2 + 2": "2 + 2 equals 4!",
-    "what is 10 + 5": "That’s 15!",
     "huh": "No worries! Want me to explain in another way?",
     "bruh": "Haha, bruh!",
     "i don't understand": "That’s okay! Let’s try it together.",
@@ -98,26 +103,60 @@
     "biggest english word": "Pneumonoultramicroscopicsilicovolcanoconiosis. Try saying that fast!",
     "nice to meet you": "Nice to meet you too!",
     "the day": "Today is a brand new day to smile and learn!",
-    "what time": "I don’t have a clock, but you can check your device time",
+    "what time": "I don’t have a clock, but you can check your device time.",
     "what's the weather": "I can’t check live weather, but it’s always sunny in here!",
     "favourite color": "I like blue, it feels calm and friendly.",
     "favourite food": "I don’t eat, but pizza sounds fun!",
     "favourite animal": "I’d say dogs — loyal and playful!",
+    "favorite animal": "I’d say dogs — loyal and playful!",
     "do you like games": "Yes! Games are a fun way to learn and relax.",
     "who made you": "I was created by a coder.",
     "tell me something cool": "Did you know honey never spoils? Archaeologists found 3000-year-old honey that’s still good!",
     "fun fact": "Sharks existed before trees!",
-    "good morning": "Good morning! Wishing you a great start to the day 🌞",
+    "good morning": "Good morning! Wishing you a great start to the day",
     "good night": "Good night! Sweet dreams",
-    "thanks": "You’re welcome! Glad to help.",
+    thanks: "You’re welcome! Glad to help.",
     "thank you": "Anytime!"
   };
 
-  function getBotReply(userText) {
-    const lowerText = userText.toLowerCase();
-    for (let key in botReplies) {
-      if (lowerText.includes(key)) return botReplies[key];
+  function tryMathEval(input) {
+    try {
+      const match = input.match(/([-+/*()\d.\s]+)/);
+      if (match) {
+        let result = Function('"use strict";return (' + match[0] + ')')();
+        if (!isNaN(result)) return `The answer is ${result}`;
+      }
+    } catch (e) {
+      return null;
     }
+    return null;
+  }
+
+  function getBotReply(userText) {
+    const lowerText = userText.toLowerCase().trim();
+
+    const mathResponse = tryMathEval(lowerText);
+    if (mathResponse) return mathResponse;
+
+    if (botReplies[lowerText]) {
+      const replies = botReplies[lowerText];
+      if (Array.isArray(replies)) {
+        return replies[Math.floor(Math.random() * replies.length)];
+      }
+      return replies;
+    }
+
+    for (let key in botReplies) {
+      const pattern = new RegExp(`\\b${key}\\b`, 'i');
+      if (pattern.test(lowerText)) {
+        const replies = botReplies[key];
+        if (Array.isArray(replies)) {
+          return replies[Math.floor(Math.random() * replies.length)];
+        }
+        return replies;
+      }
+    }
+
     return "Sorry, I don't know that yet.";
   }
 
@@ -126,7 +165,7 @@
     div.className = `message ${sender}`;
     div.textContent = text;
     messagesDiv.appendChild(div);
-    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    messagesDiv.scrollTo({ top: messagesDiv.scrollHeight, behavior: 'smooth' });
   }
 
   function sendMessage() {
@@ -134,9 +173,15 @@
     if (!text) return;
     addMessage(text, 'user');
     userInput.value = '';
+    userInput.focus();
+
+    addMessage('...', 'bot');
+    const typingIndicator = messagesDiv.lastChild;
+
     setTimeout(() => {
+      if (typingIndicator) messagesDiv.removeChild(typingIndicator);
       addMessage(getBotReply(text), 'bot');
-    }, 500);
+    }, 1000);
   }
 
   userInput.addEventListener('keypress', (e) => {
